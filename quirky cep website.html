@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HESR — Hyperlocal Emergency Skill Registry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --primary:   #fde047;
+      --secondary: #f472b6;
+      --accent:    #06b6d4;
+      --bg:        #ffffff;
+      --surface:   #fde047;
+      --ink:       #000000;
+      --muted:     #374151;
+      --border:    4px solid #000;
+    }
+
+    body {
+      font-family: 'Archivo', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ─── TYPOGRAPHY ─── */
+    .font-display  { font-family: 'Archivo Black', sans-serif; }
+    .uppercase-all { text-transform: uppercase; letter-spacing: -0.01em; }
+
+    .h1 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      line-height: 0.93;
+      text-transform: uppercase;
+      letter-spacing: -0.025em;
+    }
+    .h2 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: clamp(2rem, 5.5vw, 3.8rem);
+      line-height: 0.97;
+      text-transform: uppercase;
+      letter-spacing: -0.015em;
+    }
+    .h3 {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    /* ─── HALFTONE HERO ─── */
+    .hero-halftone {
+      background-color: var(--primary);
+      background-image: radial-gradient(circle, rgba(0,0,0,0.18) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    /* ─── DIAGONAL HATCH ─── */
+    .hatch {
+      background-color: #fff;
+      background-image: repeating-linear-gradient(
+        45deg, var(--primary) 0, var(--primary) 2px, transparent 0, transparent 50%
+      );
+      background-size: 14px 14px;
+    }
+
+    /* ─── MARQUEE TICKER ─── */
+    .ticker-track {
+      background: var(--secondary);
+      border-top: var(--border);
+      border-bottom: var(--border);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    .ticker-inner {
+      display: inline-block;
+      animation: marquee 30s linear infinite;
+    }
+
+    /* ─── WARNING STRIPE ─── */
+    .stripe {
+      background: repeating-linear-gradient(
+        45deg,
+        var(--primary), var(--primary) 12px,
+        #000 12px, #000 16px
+      );
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: var(--border);
+      padding: 14px 28px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translate(-3px, -3px); }
+
+    .btn-yellow { background: var(--primary); color: #000; box-shadow: 6px 6px 0 #000; }
+    .btn-yellow:hover { box-shadow: 9px 9px 0 #000; }
+
+    .btn-black  { background: #000; color: var(--primary); box-shadow: 6px 6px 0 var(--secondary); }
+    .btn-black:hover  { box-shadow: 9px 9px 0 var(--secondary); }
+
+    .btn-pink   { background: var(--secondary); color: #000; box-shadow: 6px 6px 0 #000; }
+    .btn-pink:hover   { box-shadow: 9px 9px 0 #000; }
+
+    .btn-ghost  { background: transparent; border: var(--border); color: var(--primary); box-shadow: 6px 6px 0 var(--secondary); }
+    .btn-ghost:hover  { box-shadow: 9px 9px 0 var(--secondary); }
+
+    /* ─── CARDS ─── */
+    .card {
+      border: var(--border);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover { transform: translate(-4px, -4px); box-shadow: 8px 8px 0 #000; }
+
+    /* ─── SECTION LABEL ─── */
+    .label {
+      display: inline-block;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      margin-bottom: 18px;
+    }
+    .label-black  { background: #000; color: var(--primary); }
+    .label-pink   { background: var(--secondary); color: #000; }
+    .label-cyan   { background: var(--accent); color: #000; }
+
+    /* ─── STEP NUMBER ─── */
+    .step-num {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 2.2rem;
+      line-height: 1;
+      width: 60px; height: 60px;
+      display: flex; align-items: center; justify-content: center;
+      border: var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ─── SKILL PILL ─── */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 3px solid #000;
+      padding: 6px 14px;
+      cursor: default;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .pill:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 #000; }
+
+    /* ─── AVATAR ─── */
+    .avatar {
+      width: 44px; height: 44px;
+      border: 3px solid #000;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: #000;
+    }
+
+    /* ─── QUOTE MARK ─── */
+    .quote-glyph {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 5rem;
+      line-height: 0.8;
+      color: var(--primary);
+      display: block;
+    }
+
+    /* ─── LOGO WOBBLE ─── */
+    @keyframes wobble {
+      0%,100% { transform: rotate(-3deg); }
+      50%      { transform: rotate(3deg); }
+    }
+    .logo-bolt { display: inline-block; animation: wobble 2s ease-in-out infinite; }
+
+    /* ─── NAV ─── */
+    .nav { background: #000; border-bottom: var(--border); border-color: var(--primary); position: sticky; top: 0; z-index: 50; }
+    .nav-lnk {
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      border-bottom: 3px solid transparent;
+      padding-bottom: 2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-lnk:hover { color: #fff; border-color: var(--secondary); }
+
+    /* ─── FOOTER ─── */
+    .footer { background: #000; border-top: var(--border); border-color: var(--primary); }
+    .footer-lnk {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .footer-lnk:hover { color: var(--primary); border-color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════ -->
+<!--  NAV                                         -->
+<!-- ════════════════════════════════════════════ -->
+<header class="nav">
+  <nav style="max-width:1100px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; height:64px;">
+
+    <a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+      <span class="logo-bolt" style="font-size:1.6rem;">⚡</span>
+      <span style="font-family:'Archivo Black',sans-serif;font-size:1.25rem;color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">HESR</span>
+    </a>
+
+    <ul style="display:none;gap:36px;list-style:none;" class="md-flex">
+      <li><a href="#problem"   class="nav-lnk">The Problem</a></li>
+      <li><a href="#how"       class="nav-lnk">How It Works</a></li>
+      <li><a href="#community" class="nav-lnk">Community</a></li>
+    </ul>
+
+    <a href="#volunteer" class="btn btn-yellow" style="padding:10px 20px;font-size:0.7rem;">
+      Join Now →
+    </a>
+  </nav>
+</header>
+
+<!-- ════════════════════════════════════════════ -->
+<!--  MARQUEE                                     -->
+<!-- ════════════════════════════════════════════ -->
+<div class="ticker-track" style="padding:10px 0;">
+  <div class="ticker-inner" style="font-family:'Archivo Black',sans-serif;font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:#000;">
+    <span style="margin:0 40px;">Emergency response gap: 8–12 min avg</span>
+    <span style="margin:0 40px;">2,400+ Volunteers Registered</span>
+    <span style="margin:0 40px;">Hyperlocal · Privacy-First · Zero Cost</span>
+    <span style="margin:0 40px;">Built for the FIRST 10 MINUTES</span>
+    <span style="margin:0 40px;">38 Cities Covered</span>
+    <span style="margin:0 40px;">Emergency response gap: 8–12 min avg</span>
+    <span style="margin:0 40px;">2,400+ Volunteers Registered</span>
+    <span style="margin:0 40px;">Hyperlocal · Privacy-First · Zero Cost</span>
+    <span style="margin:0 40px;">Built for the FIRST 10 MINUTES</span>
+    <span style="margin:0 40px;">38 Cities Covered</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  HERO                                        -->
+<!-- ════════════════════════════════════════════ -->
+<section class="hero-halftone" style="border-bottom:var(--border);padding: clamp(56px,10vw,96px) 0 0;">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+
+    <!-- Eyebrow -->
+    <div class="label label-black">Community-Powered Emergency Response</div>
+
+    <!-- Headline + stats row -->
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:32px;margin-bottom:48px;">
+
+      <!-- Headline block -->
+      <h1 class="h1" style="color:#000;margin-bottom:28px; line-height:0.95;">
+  Help Is 
+  <span style="background:#000;color:var(--primary);padding:2px 14px;">Closer</span><br>
+  Than 
+  <span style="background:var(--secondary);color:#000;padding:2px 14px;">You Think</span>
+</h1>
+
+
+
+        <p style="font-weight:600;font-size:1rem;color:#000;line-height:1.65;max-width:460px;margin-bottom:32px;">
+          HESR connects you with trained neighbours — CPR-certified, first-aid ready, trauma-aware —
+          in the <u>critical first 5–10 minutes</u> before official help arrives.
+          Because emergencies don't wait.
+        </p>
+
+        <!-- Buttons -->
+        <div id="volunteer" style="display:flex;flex-wrap:wrap;gap:14px;">
+          <a href="#" class="btn btn-black">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            Register as Volunteer
+          </a>
+          <a href="#" class="btn btn-pink">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            Find Emergency Help
+          </a>
+        </div>
+      </div>
+
+      <!-- Stat column -->
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:200px;padding-bottom:8px;">
+        <div style="border:var(--border);background:#fff;padding:18px 22px;box-shadow:5px 5px 0 #000;">
+          <div style="font-family:'Archivo Black',sans-serif;font-size:2.8rem;line-height:1;color:#000;">2,400<span style="color:var(--secondary);">+</span></div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-top:4px;">Volunteers</div>
+        </div>
+        <div style="border:var(--border);background:var(--accent);padding:18px 22px;box-shadow:5px 5px 0 #000;">
+          <div style="font-family:'Archivo Black',sans-serif;font-size:2.8rem;line-height:1;color:#000;">&lt;90<span style="font-size:1.3rem;">s</span></div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#000;margin-top:4px;">Avg Response</div>
+        </div>
+        <div style="border:var(--border);background:var(--secondary);padding:18px 22px;box-shadow:5px 5px 0 #000;">
+          <div style="font-family:'Archivo Black',sans-serif;font-size:2.8rem;line-height:1;color:#000;">38</div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:#000;margin-top:4px;">Cities Covered</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom warning stripe -->
+    <div class="stripe" style="height:24px;border-top:var(--border);"></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  PROBLEM SECTION                             -->
+<!-- ════════════════════════════════════════════ -->
+<section id="problem" style="padding:80px 0;background:#fff;border-bottom:var(--border);">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+
+    <div style="margin-bottom:52px;">
+      <div class="label label-black">The Problem</div>
+      <h2 class="h2" style="color:#000;">
+        The Critical<br/>
+        <span style="background:var(--primary);display:inline;">Ten Minutes.</span>
+      </h2>
+      <div style="width:80px;height:4px;background:var(--secondary);margin-top:16px;"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;">
+
+      <!-- Card 1 — white -->
+      <article class="card" style="background:#fff;box-shadow:6px 6px 0 #000;padding:30px;">
+        <div style="font-size:2.8rem;margin-bottom:14px;"></div>
+        <div class="label label-black" style="margin-bottom:12px;">Avg. 8–12 min gap</div>
+        <h3 class="h3" style="margin-bottom:10px;">Delay in Official Response</h3>
+        <p style="font-weight:500;font-size:0.9rem;color:var(--muted);line-height:1.65;">
+          National average emergency response time sits between 8 and 12 minutes. In dense urban
+          areas or rural zones it can stretch to 20. Biological damage begins in 4.
+        </p>
+        <div style="margin-top:18px;border-top:3px solid #000;padding-top:12px;">
+          <span style="font-family:'Archivo Black',sans-serif;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#000;">→ The gap kills</span>
+        </div>
+      </article>
+
+      <!-- Card 2 — pink -->
+      <article class="card" style="background:var(--secondary);box-shadow:6px 6px 0 #000;padding:30px;">
+        <div style="font-size:2.8rem;margin-bottom:14px;"></div>
+        <div class="label" style="background:#000;color:var(--secondary);margin-bottom:12px;">Invisible community</div>
+        <h3 class="h3" style="margin-bottom:10px;">Hidden Local Skills</h3>
+        <p style="font-weight:500;font-size:0.9rem;color:#000;line-height:1.65;">
+          Your next-door neighbour might be a nurse. The shopkeeper downstairs may be
+          a certified first-responder. These skills exist — invisible until it's too late.
+        </p>
+        <div style="margin-top:18px;border-top:3px solid #000;padding-top:12px;">
+          <span style="font-family:'Archivo Black',sans-serif;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#000;">→ Skills go unmapped</span>
+        </div>
+      </article>
+
+      <!-- Card 3 — cyan -->
+      <article class="card" style="background:var(--accent);box-shadow:6px 6px 0 #000;padding:30px;">
+        <div style="font-size:2.8rem;margin-bottom:14px;"></div>
+        <div class="label" style="background:#000;color:var(--accent);margin-bottom:12px;">Bystander effect</div>
+        <h3 class="h3" style="margin-bottom:10px;">Panic Without Direction</h3>
+        <p style="font-weight:500;font-size:0.9rem;color:#000;line-height:1.65;">
+          Without a clear system to summon help from nearby trained individuals,
+          people freeze — even when capable volunteers stand just metres away.
+        </p>
+        <div style="margin-top:18px;border-top:3px solid #000;padding-top:12px;">
+          <span style="font-family:'Archivo Black',sans-serif;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#000;">→ Systems break panic</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  HOW IT WORKS                                -->
+<!-- ════════════════════════════════════════════ -->
+<section id="how" class="hatch" style="padding:80px 0;border-bottom:var(--border);">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+
+    <div style="text-align:center;margin-bottom:56px;">
+      <div class="label label-pink">How It Works</div>
+      <h2 class="h2" style="color:#000;">
+        3 Steps.<br/>
+        <span style="background:#000;color:var(--primary);padding:4px 14px;display:inline-block;margin-top:8px;">1 Life Saved.</span>
+      </h2>
+    </div>
+
+    <!-- Steps row -->
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;">
+
+      <!-- Step 1 -->
+      <article class="card" style="flex:1;min-width:240px;background:#fff;box-shadow:6px 6px 0 #000;padding:30px;">
+        <div class="step-num" style="background:var(--primary);color:#000;margin-bottom:20px;">01</div>
+        <div class="label label-black" style="margin-bottom:12px;">Register Skills</div>
+        <h3 class="h3" style="margin-bottom:10px;">Tell Us What You Know</h3>
+        <p style="font-weight:500;font-size:0.88rem;color:var(--muted);line-height:1.65;">
+          Sign up and list your skills — CPR, first aid, nursing, fire safety, trauma counselling,
+          or any certified capability. Your location is kept approximate for privacy.
+        </p>
+      </article>
+
+      <!-- Arrow (desktop) -->
+      <div style="display:flex;align-items:center;padding:0 4px;padding-top:0;margin-top:0;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:2rem;color:#000;opacity:0.3;">→</div>
+      </div>
+
+      <!-- Step 2 — yellow -->
+      <article class="card" style="flex:1;min-width:240px;background:var(--primary);box-shadow:6px 6px 0 #000;padding:30px;">
+        <div class="step-num" style="background:#000;color:var(--primary);margin-bottom:20px;">02</div>
+        <div class="label" style="background:#000;color:var(--primary);margin-bottom:12px;">Trigger Emergency</div>
+        <h3 class="h3" style="margin-bottom:10px;">One Tap When It Matters</h3>
+        <p style="font-weight:500;font-size:0.88rem;color:#000;line-height:1.65;">
+          Anyone in crisis — or a bystander — sends a single emergency signal. The system
+          instantly identifies your need: cardiac, trauma, fire, mental health, or chemical.
+        </p>
+      </article>
+
+      <!-- Arrow (desktop) -->
+      <div style="display:flex;align-items:center;padding:0 4px;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:2rem;color:#000;opacity:0.3;">→</div>
+      </div>
+
+      <!-- Step 3 — pink -->
+      <article class="card" style="flex:1;min-width:240px;background:var(--secondary);box-shadow:6px 6px 0 #000;padding:30px;">
+        <div class="step-num" style="background:#000;color:var(--secondary);margin-bottom:20px;">03</div>
+        <div class="label" style="background:#000;color:var(--secondary);margin-bottom:12px;">Connect Nearby</div>
+        <h3 class="h3" style="margin-bottom:10px;">Skills Mobilise Instantly</h3>
+        <p style="font-weight:500;font-size:0.88rem;color:#000;line-height:1.65;">
+          Matching volunteers within 500m–1km receive an anonymous ping. No personal data
+          is shared until a volunteer accepts. Trigger to contact: under 90 seconds.
+        </p>
+      </article>
+
+    </div>
+
+    <!-- Bottom banner -->
+    <div style="border:var(--border);background:#000;color:var(--primary);font-family:'Archivo Black',sans-serif;font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;text-align:center;padding:16px;margin-top:28px;box-shadow:6px 6px 0 var(--secondary);">
+      ⏱ Pilot result: First volunteer contact in &lt;90 seconds from emergency trigger
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  SKILLS DIRECTORY                            -->
+<!-- ════════════════════════════════════════════ -->
+<section style="padding:72px 0;background:#fff;border-bottom:var(--border);">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:28px;margin-bottom:36px;">
+      <div>
+        <div class="label label-cyan">Skill Registry</div>
+        <h2 class="h2" style="color:#000;">We Recognise<br/>Every Skill.</h2>
+      </div>
+      <p style="font-weight:600;font-size:0.92rem;color:var(--muted);max-width:300px;margin-bottom:4px;line-height:1.6;">
+        If you're trained, you're needed. Every certification matters when seconds count.
+      </p>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <span class="pill" style="background:var(--primary);">CPR / AED</span>
+      <span class="pill" style="background:var(--secondary);">First Aid Certified</span>
+      <span class="pill" style="background:#fff;">Fire Safety</span>
+      <span class="pill" style="background:var(--accent);">Mental Health First Aid</span>
+      <span class="pill" style="background:var(--primary);">Nursing / Paramedic</span>
+      <span class="pill" style="background:#fff;">Chemical Spill Response</span>
+      <span class="pill" style="background:var(--secondary);">Mobility Assistance</span>
+      <span class="pill" style="background:#fff;">Disaster Relief Trained</span>
+      <span class="pill" style="background:var(--accent);">Paediatric First Aid</span>
+      <span class="pill" style="background:var(--primary);">Water Rescue</span>
+      <span class="pill" style="background:#000;color:var(--primary);border-color:var(--primary);">+ Add your own →</span>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  COMMUNITY & TRUST                           -->
+<!-- ════════════════════════════════════════════ -->
+<section id="community" style="padding:80px 0;background:#fff;border-bottom:var(--border);">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+
+    <div style="margin-bottom:52px;">
+      <div class="label label-pink">Community &amp; Trust</div>
+      <h2 class="h2" style="color:#000;">
+        Built on<br/>
+        <span style="background:var(--primary);display:inline;padding:2px 10px;">Community Trust.</span>
+      </h2>
+      <div style="width:80px;height:4px;background:var(--accent);margin-top:16px;"></div>
+    </div>
+
+    <!-- Trust pillars -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:52px;">
+
+      <div class="card" style="background:#fff;box-shadow:5px 5px 0 #000;padding:24px;text-align:center;">
+        <div style="font-size:2.4rem;margin-bottom:12px;"></div>
+        <h4 class="h3" style="font-size:0.88rem;margin-bottom:8px;">Privacy First</h4>
+        <p style="font-weight:500;font-size:0.82rem;color:var(--muted);line-height:1.55;">Your exact location is never stored. Only a fuzzy zone is used for matching.</p>
+      </div>
+
+      <div class="card" style="background:var(--primary);box-shadow:5px 5px 0 #000;padding:24px;text-align:center;">
+        <div style="font-size:2.4rem;margin-bottom:12px;"></div>
+        <h4 class="h3" style="font-size:0.88rem;margin-bottom:8px;">Volunteer Driven</h4>
+        <p style="font-weight:500;font-size:0.82rem;color:#000;line-height:1.55;">Every responder chooses to help. No obligations, no pressure, full autonomy.</p>
+      </div>
+
+      <div class="card" style="background:var(--secondary);box-shadow:5px 5px 0 #000;padding:24px;text-align:center;">
+        <div style="font-size:2.4rem;margin-bottom:12px;"></div>
+        <h4 class="h3" style="font-size:0.88rem;margin-bottom:8px;">Hyperlocal Only</h4>
+        <p style="font-weight:500;font-size:0.82rem;color:#000;line-height:1.55;">Pings never travel more than 1km. Your data stays in your neighbourhood.</p>
+      </div>
+
+      <div class="card" style="background:var(--accent);box-shadow:5px 5px 0 #000;padding:24px;text-align:center;">
+        <div style="font-size:2.4rem;margin-bottom:12px;"></div>
+        <h4 class="h3" style="font-size:0.88rem;margin-bottom:8px;">Always Free</h4>
+        <p style="font-weight:500;font-size:0.82rem;color:#000;line-height:1.55;">No subscription, no freemium wall. Emergency help cannot be paywalled.</p>
+      </div>
+
+    </div>
+
+    <!-- BIG CTA BLOCK -->
+    <div style="border:var(--border);background:#000;box-shadow:8px 8px 0 var(--secondary);overflow:hidden;">
+      <div class="stripe" style="height:24px;border-bottom:var(--border);border-color:var(--primary);"></div>
+      <div style="padding:48px 40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px;">
+        <div>
+          <h3 style="font-family:'Archivo Black',sans-serif;font-size:clamp(1.7rem,4vw,3rem);line-height:1.02;text-transform:uppercase;letter-spacing:-0.01em;color:var(--primary);margin-bottom:14px;">
+            Your Skills<br/>Could Save A Life
+            <span style="color:var(--secondary);"> This Week.</span>
+          </h3>
+          <p style="font-weight:600;font-size:0.95rem;color:#9ca3af;max-width:400px;line-height:1.65;">
+            It costs nothing to register. It takes under 3 minutes. And it could mean
+            everything to someone who lives on your street.
+          </p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="#" class="btn btn-yellow">Register Now — Free</a>
+          <a href="#" class="btn btn-ghost">Learn More →</a>
+        </div>
+      </div>
+      <div class="stripe" style="height:24px;border-top:var(--border);border-color:var(--primary);"></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  TESTIMONIALS                                -->
+<!-- ════════════════════════════════════════════ -->
+<section style="padding:80px 0;background:var(--primary);border-bottom:var(--border);">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+
+    <div style="margin-bottom:48px;">
+      <div class="label label-black">Community Voices</div>
+      <h2 class="h2" style="color:#000;">From the<br/>Community.</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">
+
+      <!-- Quote 1 — white -->
+      <blockquote class="card" style="background:#fff;box-shadow:6px 6px 0 #000;padding:28px;">
+        <span class="quote-glyph">"</span>
+        <p style="font-weight:600;font-size:0.9rem;color:#000;line-height:1.7;margin-bottom:20px;margin-top:8px;">
+          I was doing groceries when the ping arrived. A woman three lanes over had collapsed.
+          I got there before the ambulance. She's fine now.
+        </p>
+        <footer style="border-top:3px solid #000;padding-top:14px;display:flex;align-items:center;gap:12px;">
+          <div class="avatar">RK</div>
+          <div>
+            <p style="font-family:'Archivo Black',sans-serif;font-size:0.78rem;text-transform:uppercase;color:#000;">Riya K.</p>
+            <p style="font-size:0.75rem;font-weight:600;color:var(--muted);">Registered Nurse · Pune</p>
+          </div>
+        </footer>
+      </blockquote>
+
+      <!-- Quote 2 — pink -->
+      <blockquote class="card" style="background:var(--secondary);box-shadow:6px 6px 0 #000;padding:28px;">
+        <span class="quote-glyph" style="color:#000;">"</span>
+        <p style="font-weight:600;font-size:0.9rem;color:#000;line-height:1.7;margin-bottom:20px;margin-top:8px;">
+          My son had a severe allergic reaction. Within 4 minutes, a paramedic from two blocks
+          away was at our door with an EpiPen. HESR is extraordinary.
+        </p>
+        <footer style="border-top:3px solid #000;padding-top:14px;display:flex;align-items:center;gap:12px;">
+          <div class="avatar">AM</div>
+          <div>
+            <p style="font-family:'Archivo Black',sans-serif;font-size:0.78rem;text-transform:uppercase;color:#000;">Aditya M.</p>
+            <p style="font-size:0.75rem;font-weight:600;color:#000;">Parent · Mumbai</p>
+          </div>
+        </footer>
+      </blockquote>
+
+      <!-- Quote 3 — cyan -->
+      <blockquote class="card" style="background:var(--accent);box-shadow:6px 6px 0 #000;padding:28px;">
+        <span class="quote-glyph" style="color:#000;">"</span>
+        <p style="font-weight:600;font-size:0.9rem;color:#000;line-height:1.7;margin-bottom:20px;margin-top:8px;">
+          I registered on a whim during lunch. Six weeks later I used my fire training to
+          help a family evacuate safely. The system works.
+        </p>
+        <footer style="border-top:3px solid #000;padding-top:14px;display:flex;align-items:center;gap:12px;">
+          <div class="avatar">PS</div>
+          <div>
+            <p style="font-family:'Archivo Black',sans-serif;font-size:0.78rem;text-transform:uppercase;color:#000;">Priya S.</p>
+            <p style="font-size:0.75rem;font-weight:600;color:#000;">Safety Officer · Bengaluru</p>
+          </div>
+        </footer>
+      </blockquote>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!--  FOOTER                                      -->
+<!-- ════════════════════════════════════════════ -->
+<footer class="footer">
+  <div style="max-width:1100px;margin:0 auto;padding:56px 24px 32px;">
+
+    <!-- Grid -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:48px;flex-wrap:wrap;">
+
+      <!-- Brand -->
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="logo-bolt" style="font-size:1.5rem;">⚡</span>
+          <span style="font-family:'Archivo Black',sans-serif;font-size:1.2rem;color:var(--primary);text-transform:uppercase;letter-spacing:0.06em;">HESR</span>
+        </div>
+        <p style="font-size:0.85rem;font-weight:500;color:#6b7280;line-height:1.7;max-width:280px;">
+          Hyperlocal Emergency Skill Registry — connecting trained community members
+          to those in need, in the critical minutes that count most.
+        </p>
+        <div style="display:inline-flex;border:2px solid #374151;padding:8px 14px;margin-top:20px;">
+          <p style="font-size:0.72rem;font-weight:600;color:#6b7280;">
+            ⚠ Always call 112 / 911 first. Not a replacement for emergency services.
+          </p>
+        </div>
+      </div>
+
+      <!-- Platform links -->
+      <div>
+        <h5 style="font-family:'Archivo Black',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--primary);margin-bottom:18px;">Platform</h5>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;">
+          <li><a href="#" class="footer-lnk">Register as Volunteer</a></li>
+          <li><a href="#" class="footer-lnk">Find Help</a></li>
+          <li><a href="#" class="footer-lnk">Skill Verification</a></li>
+          <li><a href="#" class="footer-lnk">City Partner Program</a></li>
+        </ul>
+      </div>
+
+      <!-- Info links -->
+      <div>
+        <h5 style="font-family:'Archivo Black',sans-serif;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--primary);margin-bottom:18px;">Info</h5>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;">
+          <li><a href="#" class="footer-lnk">Privacy Policy</a></li>
+          <li><a href="#" class="footer-lnk">How It Works</a></li>
+          <li><a href="#" class="footer-lnk">Media &amp; Press</a></li>
+          <li><a href="#" class="footer-lnk">Contact</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Divider -->
+    <div style="height:4px;background:var(--primary);margin-bottom:24px;"></div>
+
+    <!-- Bottom bar -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+      <p style="font-size:0.75rem;font-weight:600;color:#4b5563;">
+        © 2025 HESR Project · Open-source, community maintained · MIT License
+      </p>
+      <p style="font-family:'Archivo Black',sans-serif;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--primary);">
+        Built for the community ♥
+      </p>
+    </div>
+
+  </div>
+</footer>
+
+<!-- Responsive flex helper for nav links -->
+<style>
+  @media (min-width: 768px) {
+    .md-flex { display:flex !important; }
+  }
+</style>
+
+</body>
+</html>
